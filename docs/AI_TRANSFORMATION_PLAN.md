@@ -18,17 +18,26 @@
 
 ---
 
-## 2. High-Level Architecture
+## 2. Architecture — Designed Like a System, Not a Demo
 
-Five layers, one current — raw deposits in, steady guidance out:
+Laid out with standard system-design layering, plus a zoomed-in view of the AI request path split into Application and Model layers (the framing AI engineering practice uses to separate "what decides" from "what generates" — see AlgoMaster's AI-stack breakdown for the general pattern).
 
-1. **Data Sources** — linked bank feed, gig-platform APIs (Uber, DoorDash, Upwork), manual income entry.
-2. **Forecast Core** *(deterministic, explainable)* — income forecast model (2–4 week rolling projection), rule-based tax reserve engine, safe-to-spend calculator. These are not LLM-generated numbers — they must be reproducible and explainable to both the earner and a regulator.
-3. **Guardrail Layer** — no-advice enforcement (blocks investment/credit-decision language), confidence gating (low-signal forecasts surface a caveat, never a false number), and explicit consent scope for linked accounts.
-4. **Recommendation Engine** — rule-based eligibility filter (earning stage × goal × existing accounts) against the Chase product catalog; always one best-fit recommendation, never a list.
-5. **Application Layer** — mobile co-pilot view, weekly digest (SMS/push), and a conversational coach layer that explains the *why* behind each number — the LLM's only job is explanation, never computation.
+### View 1 — High-Level System Architecture
+- **Client Layer** — mobile co-pilot app, web widget (this site), SMS/push digest
+- **Edge** — CDN/edge cache, API Gateway (authN/Z, rate limiting, routing)
+- **Application Services** — Conversation Orchestrator (AI), Forecast & Reserve Service, Recommendation Service, Notification Service
+- **Data Layer** — Postgres (users/accounts/transactions), Redis (cache/session), Vector Store (Chase product knowledge base)
+- **External Integrations** — bank aggregator API, gig-platform APIs, Chase product catalog
+- **Cross-cutting** — observability, logging, and security span every layer, not bolted onto one
 
-*(See the interactive diagram in `index.html` for the full visual.)*
+### View 2 — Expanded: Inside the Conversation Orchestrator
+The AI request path, broken into Application-layer and Model-layer steps:
+
+`User Query → Guardrail Pre-Filter → Context Builder → Foundation LLM (Claude) → Validate & Guardrail → Response`
+
+The critical detail: the **Foundation LLM never computes the safe-to-spend number itself.** It makes a tool call — `get_safe_to_spend()` — to a **Deterministic Rules Engine**, which returns structured JSON. The model's job is understanding the question and explaining the result in plain language; the arithmetic lives in code that gives the same input the same output every time. Every step is traced through an Observability & Evals layer (LLM-as-judge scoring, cost/latency tracking, drift alerts).
+
+*(See `index.html` for the full interactive diagrams.)*
 
 ---
 

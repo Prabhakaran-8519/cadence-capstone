@@ -183,25 +183,28 @@
   #architecture .eyebrow{ color:var(--current-dim); }
   #architecture .section-head p{ color:#4B615C; }
 
-  .arch-diagram{ display:flex; flex-direction:column; gap:0; }
-  .arch-row{
-    display:grid; grid-template-columns:220px 1fr; gap:24px; align-items:stretch;
-    padding:26px 0; border-top:1px solid var(--line-soft);
+  /* System-design diagrams */
+  .diagram-block{ margin-bottom:64px; }
+  .diagram-block:last-child{ margin-bottom:0; }
+  .diagram-label{ display:flex; align-items:baseline; gap:10px; margin-bottom:18px; }
+  .diagram-label .tag{
+    font-family:var(--mono); font-size:11px; letter-spacing:0.08em; text-transform:uppercase;
+    color:#FBF9F4; background:var(--ink-on-paper); padding:4px 10px; border-radius:100px;
   }
-  .arch-row:last-child{ border-bottom:1px solid var(--line-soft); }
-  @media (max-width:760px){ .arch-row{ grid-template-columns:1fr; gap:10px;} }
-  .arch-tag{ font-family:var(--mono); font-size:12px; letter-spacing:0.06em; text-transform:uppercase; color:var(--current-dim); padding-top:4px;}
-  .arch-tag small{ display:block; font-family:var(--body); text-transform:none; letter-spacing:0; color:#6b7f7a; font-size:12.5px; margin-top:4px; }
-  .arch-nodes{ display:flex; gap:12px; flex-wrap:wrap; }
-  .arch-node{
-    background:#FBF9F4; border:1px solid #D9D0BC; border-radius:12px;
-    padding:14px 16px; font-size:13.5px; line-height:1.4; min-width:150px;
-    box-shadow:0 1px 0 rgba(15,38,33,0.04);
+  .diagram-label h3{ font-family:var(--display); font-weight:600; font-size:22px; }
+  .diagram-frame{
+    background:#FBF9F4; border:1px solid #D9D0BC; border-radius:16px;
+    padding:16px; overflow-x:auto;
   }
-  .arch-node b{ display:block; font-family:var(--display); font-weight:600; font-size:15px; margin-bottom:3px;}
-  .arch-node.accent{ border-color:var(--current-dim); background:#EAF7F5; }
-  .flow-arrow{ display:flex; justify-content:center; padding:2px 0; }
-  .flow-arrow svg{ opacity:0.5; }
+  .diagram-frame svg{ width:100%; height:auto; min-width:640px; display:block; }
+  .diagram-legend{ display:flex; gap:22px; flex-wrap:wrap; margin-top:14px; font-family:var(--mono); font-size:11.5px; color:#4B615C; }
+  .diagram-legend .sw{ width:11px; height:11px; border-radius:3px; display:inline-block; margin-right:6px; vertical-align:-1px; }
+  .diagram-note{
+    display:flex; gap:12px; align-items:flex-start;
+    background:#EFE9DA; border-radius:12px; padding:16px 18px; margin-top:16px;
+    font-size:13.5px; line-height:1.6; color:#3F5450;
+  }
+  .diagram-note b{ color:var(--ink-on-paper); }
 
   /* ---------- ROADMAP ---------- */
   #roadmap{ background:var(--ink); }
@@ -343,58 +346,241 @@
 <section id="architecture">
   <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow">02 · High-Level Architecture</span>
-      <h2>Five layers, one current: raw deposits in, steady guidance out.</h2>
-      <p>The forecasting and tax-reserve math are deterministic — explainable to a regulator and to the earner. The LLM layer only explains outputs; it never invents a number.</p>
+      <span class="eyebrow">02 · System Architecture</span>
+      <h2>Designed like a system, not a demo.</h2>
+      <p>Laid out the way an AI architect would whiteboard it: standard client/edge/service/data layering for the platform, then a zoomed-in request path for the AI system itself — split into the Application and Model layers, the way AI engineering practice (e.g. AlgoMaster's AI-stack framing) separates "what decides" from "what generates."</p>
     </div>
 
-    <div class="arch-diagram">
-      <div class="arch-row">
-        <div class="arch-tag">Data Sources<small>Where the signal comes from</small></div>
-        <div class="arch-nodes">
-          <div class="arch-node"><b>Bank feed</b>Linked checking &amp; savings transactions</div>
-          <div class="arch-node"><b>Gig platform APIs</b>Uber, DoorDash, Upwork deposit history</div>
-          <div class="arch-node"><b>Manual entry</b>Cash / invoice income</div>
-        </div>
-      </div>
-      <div class="flow-arrow"><svg width="16" height="18"><path d="M8 0v14M2 10l6 6 6-6" stroke="#2A8E88" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <!-- ===== DIAGRAM 1: HIGH-LEVEL SYSTEM ARCHITECTURE ===== -->
+    <div class="diagram-block">
+      <div class="diagram-label"><span class="tag">View 1</span><h3>High-Level System Architecture</h3></div>
+      <div class="diagram-frame">
+        <svg viewBox="0 0 1000 610" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#2A8E88"/>
+            </marker>
+          </defs>
 
-      <div class="arch-row">
-        <div class="arch-tag">Forecast Core<small>Deterministic, explainable</small></div>
-        <div class="arch-nodes">
-          <div class="arch-node accent"><b>Income Forecast Model</b>2–4 week rolling cash-flow projection</div>
-          <div class="arch-node accent"><b>Tax Reserve Engine</b>Rule-based set-aside % by earning type</div>
-          <div class="arch-node accent"><b>Safe-to-Spend Calculator</b>Balance minus reserved minus forecast dip</div>
-        </div>
-      </div>
-      <div class="flow-arrow"><svg width="16" height="18"><path d="M8 0v14M2 10l6 6 6-6" stroke="#2A8E88" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <!-- cross-cutting observability rails -->
+          <line x1="10" y1="18" x2="10" y2="494" stroke="#2A8E88" stroke-width="1.2" stroke-dasharray="3 4" opacity="0.6"/>
+          <line x1="990" y1="18" x2="990" y2="494" stroke="#2A8E88" stroke-width="1.2" stroke-dasharray="3 4" opacity="0.6"/>
 
-      <div class="arch-row">
-        <div class="arch-tag">Guardrail Layer<small>Trust before autonomy</small></div>
-        <div class="arch-nodes">
-          <div class="arch-node"><b>No-advice enforcement</b>Blocks investment / credit-decision language</div>
-          <div class="arch-node"><b>Confidence gate</b>Low-confidence forecasts route to a human-readable caveat, not a false number</div>
-          <div class="arch-node"><b>Consent &amp; data scope</b>Only linked accounts the earner explicitly connects</div>
-        </div>
-      </div>
-      <div class="flow-arrow"><svg width="16" height="18"><path d="M8 0v14M2 10l6 6 6-6" stroke="#2A8E88" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <!-- BAND A: CLIENT LAYER -->
+          <text x="95" y="12" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="1" fill="#2A8E88">CLIENT LAYER</text>
+          <g font-family="Inter, sans-serif">
+            <rect x="95" y="20" width="250" height="60" rx="10" fill="#FBF9F4" stroke="#D9D0BC"/>
+            <text x="220" y="46" text-anchor="middle" font-size="13" font-weight="600" fill="#0F2621">Mobile Co-Pilot App</text>
+            <text x="220" y="63" text-anchor="middle" font-size="11" fill="#6b7f7a">iOS / Android</text>
 
-      <div class="arch-row">
-        <div class="arch-tag">Recommendation Engine<small>One fit, not a list</small></div>
-        <div class="arch-nodes">
-          <div class="arch-node"><b>Eligibility rules</b>Earning stage × goal × existing accounts</div>
-          <div class="arch-node"><b>Chase product catalog</b>Business Complete Banking · QuickAccept · Autosave · High-Yield Savings</div>
-        </div>
-      </div>
-      <div class="flow-arrow"><svg width="16" height="18"><path d="M8 0v14M2 10l6 6 6-6" stroke="#2A8E88" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <rect x="375" y="20" width="250" height="60" rx="10" fill="#FBF9F4" stroke="#D9D0BC"/>
+            <text x="500" y="46" text-anchor="middle" font-size="13" font-weight="600" fill="#0F2621">Web Widget</text>
+            <text x="500" y="63" text-anchor="middle" font-size="11" fill="#6b7f7a">This github.io site / embed</text>
 
-      <div class="arch-row">
-        <div class="arch-tag">Application Layer<small>Where the earner meets it</small></div>
-        <div class="arch-nodes">
-          <div class="arch-node"><b>Mobile co-pilot</b>Safe-to-spend + reserve view</div>
-          <div class="arch-node"><b>Weekly digest</b>SMS / push: this week's rhythm</div>
-          <div class="arch-node"><b>Conversational coach</b>Explains the "why" behind each number</div>
-        </div>
+            <rect x="655" y="20" width="250" height="60" rx="10" fill="#FBF9F4" stroke="#D9D0BC"/>
+            <text x="780" y="46" text-anchor="middle" font-size="13" font-weight="600" fill="#0F2621">SMS / Push Digest</text>
+            <text x="780" y="63" text-anchor="middle" font-size="11" fill="#6b7f7a">Weekly rhythm summary</text>
+          </g>
+
+          <!-- connector A -> B -->
+          <line x1="220" y1="80" x2="220" y2="99" stroke="#2A8E88" stroke-width="1.6"/>
+          <line x1="500" y1="80" x2="500" y2="99" stroke="#2A8E88" stroke-width="1.6"/>
+          <line x1="780" y1="80" x2="780" y2="99" stroke="#2A8E88" stroke-width="1.6"/>
+          <line x1="220" y1="99" x2="780" y2="99" stroke="#2A8E88" stroke-width="1.4" opacity="0.6"/>
+          <line x1="330" y1="99" x2="330" y2="116" stroke="#2A8E88" stroke-width="1.6" marker-end="url(#arr1)"/>
+          <line x1="670" y1="99" x2="670" y2="116" stroke="#2A8E88" stroke-width="1.6" marker-end="url(#arr1)"/>
+
+          <!-- BAND B: EDGE / GATEWAY -->
+          <text x="180" y="112" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="1" fill="#2A8E88">EDGE</text>
+          <g font-family="Inter, sans-serif">
+            <rect x="180" y="118" width="300" height="60" rx="10" fill="#FBF9F4" stroke="#D9D0BC"/>
+            <text x="330" y="144" text-anchor="middle" font-size="13" font-weight="600" fill="#0F2621">CDN / Edge Cache</text>
+            <text x="330" y="161" text-anchor="middle" font-size="11" fill="#6b7f7a">Static assets, TLS termination</text>
+
+            <rect x="520" y="118" width="300" height="60" rx="10" fill="#FBF9F4" stroke="#D9D0BC"/>
+            <text x="670" y="144" text-anchor="middle" font-size="13" font-weight="600" fill="#0F2621">API Gateway</text>
+            <text x="670" y="161" text-anchor="middle" font-size="11" fill="#6b7f7a">AuthN/Z, rate limiting, routing</text>
+          </g>
+
+          <!-- connector B -> C -->
+          <line x1="330" y1="178" x2="330" y2="197" stroke="#2A8E88" stroke-width="1.6"/>
+          <line x1="670" y1="178" x2="670" y2="197" stroke="#2A8E88" stroke-width="1.6"/>
+          <line x1="140" y1="197" x2="860" y2="197" stroke="#2A8E88" stroke-width="1.4" opacity="0.6"/>
+          <line x1="140" y1="197" x2="140" y2="214" stroke="#2A8E88" stroke-width="1.6" marker-end="url(#arr1)"/>
+          <line x1="380" y1="197" x2="380" y2="214" stroke="#2A8E88" stroke-width="1.6" marker-end="url(#arr1)"/>
+          <line x1="620" y1="197" x2="620" y2="214" stroke="#2A8E88" stroke-width="1.6" marker-end="url(#arr1)"/>
+          <line x1="860" y1="197" x2="860" y2="214" stroke="#2A8E88" stroke-width="1.6" marker-end="url(#arr1)"/>
+
+          <!-- BAND C: APPLICATION SERVICES -->
+          <text x="30" y="210" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="1" fill="#2A8E88">APPLICATION SERVICES</text>
+          <g font-family="Inter, sans-serif">
+            <rect x="30" y="216" width="220" height="80" rx="10" fill="#EAF7F5" stroke="#2A8E88" stroke-width="2"/>
+            <text x="140" y="246" text-anchor="middle" font-size="13" font-weight="600" fill="#0F2621">Conversation</text>
+            <text x="140" y="262" text-anchor="middle" font-size="13" font-weight="600" fill="#0F2621">Orchestrator (AI)</text>
+            <text x="140" y="281" text-anchor="middle" font-size="10.5" fill="#2A8E88">→ see View 2</text>
+
+            <rect x="270" y="216" width="220" height="80" rx="10" fill="#FBF9F4" stroke="#D9D0BC"/>
+            <text x="380" y="252" text-anchor="middle" font-size="13" font-weight="600" fill="#0F2621">Forecast &amp; Reserve</text>
+            <text x="380" y="269" text-anchor="middle" font-size="13" font-weight="600" fill="#0F2621">Service</text>
+            <text x="380" y="286" text-anchor="middle" font-size="10.5" fill="#6b7f7a">Deterministic rules engine</text>
+
+            <rect x="510" y="216" width="220" height="80" rx="10" fill="#FBF9F4" stroke="#D9D0BC"/>
+            <text x="620" y="252" text-anchor="middle" font-size="13" font-weight="600" fill="#0F2621">Recommendation</text>
+            <text x="620" y="269" text-anchor="middle" font-size="13" font-weight="600" fill="#0F2621">Service</text>
+            <text x="620" y="286" text-anchor="middle" font-size="10.5" fill="#6b7f7a">Chase product eligibility rules</text>
+
+            <rect x="750" y="216" width="220" height="80" rx="10" fill="#FBF9F4" stroke="#D9D0BC"/>
+            <text x="860" y="252" text-anchor="middle" font-size="13" font-weight="600" fill="#0F2621">Notification</text>
+            <text x="860" y="269" text-anchor="middle" font-size="13" font-weight="600" fill="#0F2621">Service</text>
+            <text x="860" y="286" text-anchor="middle" font-size="10.5" fill="#6b7f7a">Weekly digest, low-balance alerts</text>
+          </g>
+
+          <!-- connector C -> D -->
+          <line x1="140" y1="296" x2="140" y2="315" stroke="#2A8E88" stroke-width="1.6"/>
+          <line x1="380" y1="296" x2="380" y2="315" stroke="#2A8E88" stroke-width="1.6"/>
+          <line x1="620" y1="296" x2="620" y2="315" stroke="#2A8E88" stroke-width="1.6"/>
+          <line x1="860" y1="296" x2="860" y2="315" stroke="#2A8E88" stroke-width="1.6"/>
+          <line x1="140" y1="315" x2="860" y2="315" stroke="#2A8E88" stroke-width="1.4" opacity="0.6"/>
+          <line x1="200" y1="315" x2="200" y2="332" stroke="#2A8E88" stroke-width="1.6" marker-end="url(#arr1)"/>
+          <line x1="500" y1="315" x2="500" y2="332" stroke="#2A8E88" stroke-width="1.6" marker-end="url(#arr1)"/>
+          <line x1="800" y1="315" x2="800" y2="332" stroke="#2A8E88" stroke-width="1.6" marker-end="url(#arr1)"/>
+
+          <!-- BAND D: DATA LAYER -->
+          <text x="70" y="328" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="1" fill="#2A8E88">DATA LAYER</text>
+          <g font-family="Inter, sans-serif">
+            <rect x="70" y="334" width="260" height="60" rx="10" fill="#FBF9F4" stroke="#D9D0BC"/>
+            <text x="200" y="360" text-anchor="middle" font-size="13" font-weight="600" fill="#0F2621">Postgres</text>
+            <text x="200" y="377" text-anchor="middle" font-size="11" fill="#6b7f7a">Users, accounts, transactions</text>
+
+            <rect x="370" y="334" width="260" height="60" rx="10" fill="#FBF9F4" stroke="#D9D0BC"/>
+            <text x="500" y="360" text-anchor="middle" font-size="13" font-weight="600" fill="#0F2621">Redis Cache</text>
+            <text x="500" y="377" text-anchor="middle" font-size="11" fill="#6b7f7a">Balances, session state</text>
+
+            <rect x="670" y="334" width="260" height="60" rx="10" fill="#FBF9F4" stroke="#D9D0BC"/>
+            <text x="800" y="360" text-anchor="middle" font-size="13" font-weight="600" fill="#0F2621">Vector Store</text>
+            <text x="800" y="377" text-anchor="middle" font-size="11" fill="#6b7f7a">Chase product knowledge base</text>
+          </g>
+
+          <!-- connector D -> E (aligned columns) -->
+          <line x1="200" y1="394" x2="200" y2="430" stroke="#2A8E88" stroke-width="1.6" marker-end="url(#arr1)"/>
+          <line x1="500" y1="394" x2="500" y2="430" stroke="#2A8E88" stroke-width="1.6" marker-end="url(#arr1)"/>
+          <line x1="800" y1="394" x2="800" y2="430" stroke="#2A8E88" stroke-width="1.6" marker-end="url(#arr1)"/>
+
+          <!-- BAND E: EXTERNAL INTEGRATIONS -->
+          <text x="70" y="428" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="1" fill="#2A8E88">EXTERNAL INTEGRATIONS</text>
+          <g font-family="Inter, sans-serif">
+            <rect x="70" y="432" width="260" height="60" rx="10" fill="#FBF9F4" stroke="#D9D0BC" stroke-dasharray="4 3"/>
+            <text x="200" y="458" text-anchor="middle" font-size="13" font-weight="600" fill="#0F2621">Bank Aggregator API</text>
+            <text x="200" y="475" text-anchor="middle" font-size="11" fill="#6b7f7a">Plaid-style account linking</text>
+
+            <rect x="370" y="432" width="260" height="60" rx="10" fill="#FBF9F4" stroke="#D9D0BC" stroke-dasharray="4 3"/>
+            <text x="500" y="458" text-anchor="middle" font-size="13" font-weight="600" fill="#0F2621">Gig Platform APIs</text>
+            <text x="500" y="475" text-anchor="middle" font-size="11" fill="#6b7f7a">Uber, DoorDash, Upwork</text>
+
+            <rect x="670" y="432" width="260" height="60" rx="10" fill="#FBF9F4" stroke="#D9D0BC" stroke-dasharray="4 3"/>
+            <text x="800" y="458" text-anchor="middle" font-size="13" font-weight="600" fill="#0F2621">Chase Product Catalog</text>
+            <text x="800" y="475" text-anchor="middle" font-size="11" fill="#6b7f7a">Live eligibility &amp; terms sync</text>
+          </g>
+
+          <!-- OBSERVABILITY / SECURITY STRIP -->
+          <rect x="10" y="520" width="980" height="50" rx="10" fill="#0F2621"/>
+          <text x="500" y="540" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11.5" letter-spacing="0.6" fill="#3FD1C7">OBSERVABILITY, LOGGING &amp; SECURITY</text>
+          <text x="500" y="558" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#C9D6D3">Cross-cutting across every layer — tracing, audit logs, IAM, secrets, PII scope</text>
+        </svg>
+      </div>
+      <div class="diagram-legend">
+        <span><span class="sw" style="background:#EAF7F5;border:1px solid #2A8E88;"></span>AI-driven component</span>
+        <span><span class="sw" style="background:#FBF9F4;border:1px solid #D9D0BC;"></span>Standard service</span>
+        <span><span class="sw" style="background:#FBF9F4;border:1px dashed #D9D0BC;"></span>External / third-party</span>
+      </div>
+    </div>
+
+    <!-- ===== DIAGRAM 2: EXPANDED AI SYSTEM VIEW ===== -->
+    <div class="diagram-block">
+      <div class="diagram-label"><span class="tag">View 2</span><h3>Expanded View — Inside the Conversation Orchestrator</h3></div>
+      <div class="diagram-frame">
+        <svg viewBox="0 0 1000 420" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#2A8E88"/>
+            </marker>
+          </defs>
+
+          <!-- layer brackets -->
+          <line x1="40" y1="36" x2="492" y2="36" stroke="#8FA6A1" stroke-width="1.2"/>
+          <text x="266" y="26" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5" letter-spacing="0.8" fill="#6b7f7a">APPLICATION LAYER</text>
+
+          <line x1="508" y1="36" x2="648" y2="36" stroke="#2A8E88" stroke-width="1.2"/>
+          <text x="578" y="26" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5" letter-spacing="0.8" fill="#2A8E88">MODEL LAYER</text>
+
+          <line x1="664" y1="36" x2="960" y2="36" stroke="#8FA6A1" stroke-width="1.2"/>
+          <text x="812" y="26" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5" letter-spacing="0.8" fill="#6b7f7a">APPLICATION LAYER</text>
+
+          <!-- pipeline row -->
+          <g font-family="Inter, sans-serif">
+            <rect x="40" y="60" width="140" height="70" rx="10" fill="#FBF9F4" stroke="#D9D0BC"/>
+            <text x="110" y="90" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0F2621">User Query</text>
+            <text x="110" y="107" text-anchor="middle" font-size="10" fill="#6b7f7a">"Can I spend $200?"</text>
+
+            <rect x="196" y="60" width="140" height="70" rx="10" fill="#FBF9F4" stroke="#D9D0BC"/>
+            <text x="266" y="86" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0F2621">Guardrail</text>
+            <text x="266" y="102" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0F2621">Pre-Filter</text>
+            <text x="266" y="118" text-anchor="middle" font-size="10" fill="#6b7f7a">PII scrub, intent check</text>
+
+            <rect x="352" y="60" width="140" height="70" rx="10" fill="#FBF9F4" stroke="#D9D0BC"/>
+            <text x="422" y="86" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0F2621">Context</text>
+            <text x="422" y="102" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0F2621">Builder</text>
+            <text x="422" y="118" text-anchor="middle" font-size="10" fill="#6b7f7a">Fetch account + product data</text>
+
+            <rect x="508" y="60" width="140" height="70" rx="10" fill="#EAF7F5" stroke="#2A8E88" stroke-width="2"/>
+            <text x="578" y="86" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0F2621">Foundation LLM</text>
+            <text x="578" y="102" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0F2621">(Claude)</text>
+            <text x="578" y="118" text-anchor="middle" font-size="10" fill="#2A8E88">Interprets intent, calls tools</text>
+
+            <rect x="664" y="60" width="140" height="70" rx="10" fill="#FBF9F4" stroke="#D9D0BC"/>
+            <text x="734" y="86" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0F2621">Validate &amp;</text>
+            <text x="734" y="102" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0F2621">Guardrail</text>
+            <text x="734" y="118" text-anchor="middle" font-size="10" fill="#6b7f7a">Schema check, confidence gate</text>
+
+            <rect x="820" y="60" width="140" height="70" rx="10" fill="#FBF9F4" stroke="#D9D0BC"/>
+            <text x="890" y="90" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0F2621">Response</text>
+            <text x="890" y="107" text-anchor="middle" font-size="10" fill="#6b7f7a">Streamed to client</text>
+          </g>
+
+          <!-- horizontal pipeline arrows -->
+          <line x1="180" y1="95" x2="194" y2="95" stroke="#2A8E88" stroke-width="1.6" marker-end="url(#arr2)"/>
+          <line x1="336" y1="95" x2="350" y2="95" stroke="#2A8E88" stroke-width="1.6" marker-end="url(#arr2)"/>
+          <line x1="492" y1="95" x2="506" y2="95" stroke="#2A8E88" stroke-width="1.6" marker-end="url(#arr2)"/>
+          <line x1="648" y1="95" x2="662" y2="95" stroke="#2A8E88" stroke-width="1.6" marker-end="url(#arr2)"/>
+          <line x1="804" y1="95" x2="818" y2="95" stroke="#2A8E88" stroke-width="1.6" marker-end="url(#arr2)"/>
+
+          <!-- tool-call branch to rules engine -->
+          <line x1="560" y1="130" x2="560" y2="192" stroke="#2A8E88" stroke-width="1.6" marker-end="url(#arr2)"/>
+          <text x="548" y="164" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#2A8E88">tool call</text>
+          <line x1="596" y1="192" x2="596" y2="130" stroke="#2A8E88" stroke-width="1.6" marker-end="url(#arr2)"/>
+          <text x="608" y="164" text-anchor="start" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#2A8E88">JSON result</text>
+
+          <rect x="448" y="192" width="260" height="60" rx="10" fill="#EAF7F5" stroke="#2A8E88" stroke-width="2" font-family="Inter, sans-serif"/>
+          <text x="578" y="217" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="600" fill="#0F2621">Deterministic Rules Engine</text>
+          <text x="578" y="234" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#2A8E88">get_safe_to_spend() · get_tax_reserve()</text>
+
+          <!-- observability dashed connectors -->
+          <line x1="266" y1="130" x2="266" y2="330" stroke="#8FA6A1" stroke-width="1" stroke-dasharray="3 4"/>
+          <line x1="578" y1="252" x2="578" y2="330" stroke="#8FA6A1" stroke-width="1" stroke-dasharray="3 4"/>
+          <line x1="734" y1="130" x2="734" y2="330" stroke="#8FA6A1" stroke-width="1" stroke-dasharray="3 4"/>
+
+          <rect x="40" y="330" width="920" height="60" rx="10" fill="#0F2621"/>
+          <text x="500" y="352" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11.5" letter-spacing="0.6" fill="#3FD1C7">OBSERVABILITY &amp; EVALS</text>
+          <text x="500" y="370" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#C9D6D3">Every step traced · LLM-as-judge quality scoring · cost &amp; latency tracking · drift alerts</text>
+        </svg>
+      </div>
+      <div class="diagram-legend">
+        <span><span class="sw" style="background:#EAF7F5;border:1px solid #2A8E88;"></span>Model layer / AI-owned</span>
+        <span><span class="sw" style="background:#FBF9F4;border:1px solid #D9D0BC;"></span>Application layer / deterministic code</span>
+      </div>
+      <div class="diagram-note">
+        <span>💡</span>
+        <span><b>Why the branch matters:</b> the LLM never computes the safe-to-spend number itself — it calls a tool (<code>get_safe_to_spend()</code>) that runs on the deterministic rules engine and returns structured JSON. The model's job is understanding the question and explaining the result in plain language, not doing the arithmetic. Same input always produces the same number.</span>
       </div>
     </div>
   </div>
