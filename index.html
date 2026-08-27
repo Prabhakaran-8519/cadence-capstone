@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cadence — AI Liquidity Co-Pilot for Irregular Income</title>
+<meta name="description" content="Cadence is an AI transformation concept: a liquidity co-pilot that turns irregular gig and freelance income into a steady, predictable rhythm — with age-fit, goal-fit JPMC product routing.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,450;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0A1F26;
+    --panel:#0F2E33;
+    --panel-2:#123A40;
+    --current:#3FD1C7;
+    --current-dim:#2A8E88;
+    --paper:#F3EFE6;
+    --paper-2:#EAE3D4;
+    --coral:#FF6E52;
+    --mist:#AFC8C4;
+    --ink-on-paper:#0F2621;
+    --line:rgba(255,255,255,0.10);
+    --line-soft:rgba(15,38,33,0.12);
+    --display: 'Fraunces', serif;
+    --body: 'Inter', -apple-system, sans-serif;
+    --mono: 'IBM Plex Mono', monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:var(--body);
+    background:var(--ink);
+    color:var(--paper);
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit; text-decoration:none;}
+  img,svg{display:block; max-width:100%;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important;}
+  }
+
+  .wrap{ max-width:1180px; margin:0 auto; padding:0 32px; }
+  @media (max-width:640px){ .wrap{ padding:0 20px; } }
+
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--current);
+  }
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    background:rgba(10,31,38,0.78);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  nav .wrap{
+    display:flex; align-items:center; justify-content:space-between;
+    height:68px;
+  }
+  .brand{ display:flex; align-items:center; gap:10px; font-family:var(--display); font-weight:600; font-size:20px; letter-spacing:0.01em;}
+  .brand .mark{ width:26px; height:26px; }
+  .navlinks{ display:flex; gap:32px; font-size:14px; color:var(--mist); }
+  .navlinks a:hover{ color:var(--current); }
+  .navcta{
+    font-family:var(--mono); font-size:12px; letter-spacing:0.06em;
+    border:1px solid var(--line); padding:9px 16px; border-radius:100px;
+    color:var(--paper);
+  }
+  .navcta:hover{ border-color:var(--current); color:var(--current); }
+  @media (max-width:760px){ .navlinks{ display:none; } }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    min-height:100svh;
+    display:flex; flex-direction:column; justify-content:center;
+    padding-top:120px; padding-bottom:80px;
+    overflow:hidden;
+    background:
+      radial-gradient(1100px 520px at 78% -8%, rgba(63,209,199,0.16), transparent 60%),
+      linear-gradient(180deg, #0A1F26 0%, #0B252C 100%);
+  }
+  .hero-grid{ position:relative; z-index:2; display:grid; grid-template-columns:1.15fr 0.85fr; gap:56px; align-items:end;}
+  @media (max-width:900px){ .hero-grid{ grid-template-columns:1fr; } }
+
+  .hero h1{
+    font-family:var(--display);
+    font-weight:600;
+    font-size:clamp(40px, 6.4vw, 84px);
+    line-height:0.98;
+    letter-spacing:-0.01em;
+    margin-top:18px;
+  }
+  .hero h1 em{ font-style:italic; color:var(--current); font-weight:450; }
+  .hero p.lede{
+    font-size:18px; line-height:1.6; color:var(--mist);
+    max-width:46ch; margin-top:22px;
+  }
+  .hero-ctas{ display:flex; gap:14px; margin-top:34px; flex-wrap:wrap;}
+  .btn{
+    font-family:var(--mono); font-size:13px; letter-spacing:0.04em;
+    padding:14px 22px; border-radius:100px; display:inline-flex; align-items:center; gap:8px;
+  }
+  .btn-solid{ background:var(--current); color:#04211E; font-weight:500; }
+  .btn-solid:hover{ background:#57ded4; }
+  .btn-ghost{ border:1px solid var(--line); color:var(--paper); }
+  .btn-ghost:hover{ border-color:var(--current); color:var(--current); }
+
+  /* waveform ticker card */
+  .ticker-card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:22px 22px 18px;
+  }
+  .ticker-head{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px;}
+  .ticker-head .label{ font-family:var(--mono); font-size:11px; letter-spacing:0.1em; color:var(--mist); text-transform:uppercase;}
+  .ticker-head .value{ font-family:var(--mono); font-size:13px; color:var(--current);}
+  canvas#wave{ width:100%; height:150px; display:block; border-radius:10px; }
+  .ticker-legend{ display:flex; gap:18px; margin-top:12px; font-family:var(--mono); font-size:11px; color:var(--mist);}
+  .dot{ width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:6px; }
+  .dot.raw{ background:#5B7A76;}
+  .dot.smooth{ background:var(--current);}
+
+  .hero-stats{ display:flex; gap:28px; margin-top:22px; flex-wrap:wrap;}
+  .hero-stats div{ font-family:var(--mono); }
+  .hero-stats .n{ font-size:22px; color:var(--current); }
+  .hero-stats .l{ font-size:11px; color:var(--mist); text-transform:uppercase; letter-spacing:0.08em;}
+
+  .scroll-cue{ position:absolute; bottom:26px; left:32px; font-family:var(--mono); font-size:11px; color:var(--mist); z-index:2; display:flex; align-items:center; gap:8px;}
+  .scroll-cue .line{ width:28px; height:1px; background:var(--mist); }
+
+  /* ---------- SECTION SHELLS ---------- */
+  section{ padding:120px 0; position:relative; }
+  @media (max-width:640px){ section{ padding:80px 0; } }
+  .section-head{ max-width:640px; margin-bottom:56px; }
+  .section-head h2{
+    font-family:var(--display); font-weight:600; font-size:clamp(30px,4vw,46px);
+    margin-top:14px; line-height:1.05; letter-spacing:-0.01em;
+  }
+  .section-head p{ color:var(--mist); font-size:16px; line-height:1.65; margin-top:16px; max-width:56ch;}
+  .on-paper .section-head p{ color:#4B615C; }
+
+  /* ---------- USE CASE ---------- */
+  #use-case{ background:var(--ink); }
+  .stat-row{ display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:16px; overflow:hidden; margin-bottom:64px;}
+  @media (max-width:720px){ .stat-row{ grid-template-columns:1fr; } }
+  .stat-row div{ background:var(--panel); padding:28px 26px;}
+  .stat-row .n{ font-family:var(--display); font-size:38px; color:var(--current); }
+  .stat-row .l{ font-family:var(--mono); font-size:12px; color:var(--mist); margin-top:8px; line-height:1.5;}
+
+  .capability-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:18px; }
+  @media (max-width:980px){ .capability-grid{ grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:560px){ .capability-grid{ grid-template-columns:1fr; } }
+  .cap-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:26px 22px;
+    transition:border-color .25s, transform .25s;
+  }
+  .cap-card:hover{ border-color:var(--current-dim); transform:translateY(-3px); }
+  .cap-card .num{ font-family:var(--mono); font-size:12px; color:var(--current); }
+  .cap-card h3{ font-family:var(--display); font-weight:600; font-size:20px; margin-top:14px; }
+  .cap-card p{ font-size:13.5px; color:var(--mist); line-height:1.6; margin-top:10px; }
+
+  .persona{
+    margin-top:56px; display:grid; grid-template-columns:auto 1fr; gap:22px; align-items:start;
+    background:var(--panel-2); border:1px solid var(--line); border-radius:18px; padding:28px;
+  }
+  .persona .avatar{
+    width:52px; height:52px; border-radius:50%; background:conic-gradient(from 200deg, var(--current), var(--current-dim), var(--current));
+    flex-shrink:0;
+  }
+  .persona blockquote{ font-family:var(--display); font-style:italic; font-size:19px; line-height:1.5; color:var(--paper); }
+  .persona cite{ display:block; font-family:var(--mono); font-style:normal; font-size:12px; color:var(--mist); margin-top:12px;}
+
+  /* ---------- ARCHITECTURE (paper section) ---------- */
+  #architecture{ background:var(--paper); color:var(--ink-on-paper); }
+  #architecture .eyebrow{ color:var(--current-dim); }
+  #architecture .section-head p{ color:#4B615C; }
+
+  .arch-diagram{ display:flex; flex-direction:column; gap:0; }
+  .arch-row{
+    display:grid; grid-template-columns:220px 1fr; gap:24px; align-items:stretch;
+    padding:26px 0; border-top:1px solid var(--line-soft);
+  }
+  .arch-row:last-child{ border-bottom:1px solid var(--line-soft); }
+  @media (max-width:760px){ .arch-row{ grid-template-columns:1fr; gap:10px;} }
+  .arch-tag{ font-family:var(--mono); font-size:12px; letter-spacing:0.06em; text-transform:uppercase; color:var(--current-dim); padding-top:4px;}
+  .arch-tag small{ display:block; font-family:var(--body); text-transform:none; letter-spacing:0; color:#6b7f7a; font-size:12.5px; margin-top:4px; }
+  .arch-nodes{ display:flex; gap:12px; flex-wrap:wrap; }
+  .arch-node{
+    background:#FBF9F4; border:1px solid #D9D0BC; border-radius:12px;
+    padding:14px 16px; font-size:13.5px; line-height:1.4; min-width:150px;
+    box-shadow:0 1px 0 rgba(15,38,33,0.04);
+  }
+  .arch-node b{ display:block; font-family:var(--display); font-weight:600; font-size:15px; margin-bottom:3px;}
+  .arch-node.accent{ border-color:var(--current-dim); background:#EAF7F5; }
+  .flow-arrow{ display:flex; justify-content:center; padding:2px 0; }
+  .flow-arrow svg{ opacity:0.5; }
+
+  /* ---------- ROADMAP ---------- */
+  #roadmap{ background:var(--ink); }
+  .timeline{ position:relative; margin-top:12px; }
+  .timeline::before{
+    content:""; position:absolute; left:19px; top:8px; bottom:8px; width:1px;
+    background:linear-gradient(var(--current), var(--line) 92%);
+  }
+  .phase{ position:relative; padding-left:56px; padding-bottom:48px; }
+  .phase:last-child{ padding-bottom:0; }
+  .phase-dot{
+    position:absolute; left:0; top:2px; width:40px; height:40px; border-radius:50%;
+    background:var(--panel); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--mono); font-size:13px; color:var(--current);
+  }
+  .phase.done .phase-dot{ background:var(--current); color:#04211E; border-color:var(--current); }
+  .phase-head{ display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; }
+  .phase-head h3{ font-family:var(--display); font-weight:600; font-size:22px; }
+  .phase-when{ font-family:var(--mono); font-size:11.5px; color:var(--mist); }
+  .phase p{ color:var(--mist); font-size:14.5px; line-height:1.6; margin-top:8px; max-width:62ch; }
+  .exit{
+    margin-top:12px; font-family:var(--mono); font-size:12px; color:var(--current);
+    border-left:2px solid var(--current-dim); padding-left:10px;
+  }
+
+  /* ---------- FOOTER ---------- */
+  footer{ background:var(--panel); border-top:1px solid var(--line); padding:64px 0 36px; }
+  .foot-metrics{ display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:14px; overflow:hidden; margin-bottom:40px;}
+  @media (max-width:760px){ .foot-metrics{ grid-template-columns:repeat(2,1fr);} }
+  .foot-metrics div{ background:var(--ink); padding:22px; }
+  .foot-metrics .n{ font-family:var(--display); font-size:28px; color:var(--current); }
+  .foot-metrics .l{ font-family:var(--mono); font-size:11px; color:var(--mist); margin-top:6px;}
+  .disclaimer{ font-size:12.5px; color:var(--mist); line-height:1.7; max-width:74ch; }
+  .disclaimer strong{ color:var(--paper); }
+  .foot-bottom{ display:flex; justify-content:space-between; margin-top:32px; flex-wrap:wrap; gap:12px; font-family:var(--mono); font-size:11.5px; color:var(--mist);}
+  .foot-bottom a:hover{ color:var(--current); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 26 26" fill="none"><path d="M1 15 L7 15 L10 6 L14 22 L17 11 L19 15 L25 15" stroke="#3FD1C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Cadence
+    </div>
+    <div class="navlinks">
+      <a href="#use-case">Use Case</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#roadmap">Roadmap</a>
+    </div>
+    <a class="navcta" href="#roadmap">AI Transformation Plan ↓</a>
+  </div>
+</nav>
+
+<!-- ================= HERO ================= -->
+<header class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">AI Transformation Plan · Banking Capstone</span>
+      <h1>Every gig has a<br>rhythm. <em>Cadence</em><br>keeps it steady.</h1>
+      <p class="lede">An AI liquidity co-pilot for gig workers and freelancers — forecasting irregular income, protecting against overdrafts, and routing each earner to the right Chase product for their stage. Not a budgeting app. A rhythm-keeper.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-solid" href="#use-case">See the use case</a>
+        <a class="btn btn-ghost" href="#architecture">View architecture</a>
+      </div>
+      <div class="hero-stats">
+        <div><div class="n">64M</div><div class="l">US gig &amp; freelance earners</div></div>
+        <div><div class="n">3.4×</div><div class="l">income variance, avg. freelancer</div></div>
+        <div><div class="n">$34</div><div class="l">avg. overdraft fee, per incident</div></div>
+      </div>
+    </div>
+
+    <div class="ticker-card">
+      <div class="ticker-head">
+        <span class="label">Live deposit rhythm</span>
+        <span class="value">safe-to-spend: steady</span>
+      </div>
+      <canvas id="wave" width="460" height="150"></canvas>
+      <div class="ticker-legend">
+        <span><span class="dot raw"></span>raw deposits</span>
+        <span><span class="dot smooth"></span>Cadence smoothed reserve</span>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-cue"><span class="line"></span> scroll</div>
+</header>
+
+<!-- ================= USE CASE ================= -->
+<section id="use-case">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">01 · Use Case</span>
+      <h2>Irregular income breaks tools built for salaries.</h2>
+      <p>Budgeting apps assume a predictable paycheck. Gig and freelance earners don't have one — deposits swing 3–4× month to month, taxes aren't withheld, and one slow week means an overdraft fee that erases a day's earnings. Cadence is built for that reality, not around it.</p>
+    </div>
+
+    <div class="stat-row">
+      <div><div class="n">64M+</div><div class="l">people in the US do gig, freelance, or contract work as a primary or supplemental income source</div></div>
+      <div><div class="n">42%</div><div class="l">of gig earners report overdrafting at least once in the past year, most during low-income weeks</div></div>
+      <div><div class="n">1 in 3</div><div class="l">never set aside money for quarterly taxes until it's due — the single most common financial shock in this group</div></div>
+    </div>
+
+    <div class="capability-grid">
+      <div class="cap-card">
+        <div class="num">01</div>
+        <h3>Income Forecast</h3>
+        <p>Learns each earner's deposit pattern across gig apps and clients, and forecasts the next 2–4 weeks of expected cash flow — including the slow weeks.</p>
+      </div>
+      <div class="cap-card">
+        <div class="num">02</div>
+        <h3>Tax Reserve</h3>
+        <p>Automatically earmarks a self-employment tax percentage from every deposit into a separate, visible bucket — so the quarterly bill is never a surprise.</p>
+      </div>
+      <div class="cap-card">
+        <div class="num">03</div>
+        <h3>Overdraft Shield</h3>
+        <p>Flags a coming low-balance week 3–5 days out and suggests a safe-to-spend number, before the account ever dips negative.</p>
+      </div>
+      <div class="cap-card">
+        <div class="num">04</div>
+        <h3>Product Routing</h3>
+        <p>Recommends exactly one next-best Chase product — Business Complete Banking, QuickAccept, Autosave, or High-Yield Savings — matched to earning stage, never a generic list.</p>
+      </div>
+    </div>
+
+    <div class="persona">
+      <div class="avatar"></div>
+      <div>
+        <blockquote>"I never know what I'll clear in a week. I just want to know: is it safe to spend right now, and how much am I going to owe the IRS in April?"</blockquote>
+        <cite>— Composite persona: Maya, 27 · rideshare driving + freelance design · $800–$3,200/mo</cite>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ARCHITECTURE ================= -->
+<section id="architecture">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">02 · High-Level Architecture</span>
+      <h2>Five layers, one current: raw deposits in, steady guidance out.</h2>
+      <p>The forecasting and tax-reserve math are deterministic — explainable to a regulator and to the earner. The LLM layer only explains outputs; it never invents a number.</p>
+    </div>
+
+    <div class="arch-diagram">
+      <div class="arch-row">
+        <div class="arch-tag">Data Sources<small>Where the signal comes from</small></div>
+        <div class="arch-nodes">
+          <div class="arch-node"><b>Bank feed</b>Linked checking &amp; savings transactions</div>
+          <div class="arch-node"><b>Gig platform APIs</b>Uber, DoorDash, Upwork deposit history</div>
+          <div class="arch-node"><b>Manual entry</b>Cash / invoice income</div>
+        </div>
+      </div>
+      <div class="flow-arrow"><svg width="16" height="18"><path d="M8 0v14M2 10l6 6 6-6" stroke="#2A8E88" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+      <div class="arch-row">
+        <div class="arch-tag">Forecast Core<small>Deterministic, explainable</small></div>
+        <div class="arch-nodes">
+          <div class="arch-node accent"><b>Income Forecast Model</b>2–4 week rolling cash-flow projection</div>
+          <div class="arch-node accent"><b>Tax Reserve Engine</b>Rule-based set-aside % by earning type</div>
+          <div class="arch-node accent"><b>Safe-to-Spend Calculator</b>Balance minus reserved minus forecast dip</div>
+        </div>
+      </div>
+      <div class="flow-arrow"><svg width="16" height="18"><path d="M8 0v14M2 10l6 6 6-6" stroke="#2A8E88" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+      <div class="arch-row">
+        <div class="arch-tag">Guardrail Layer<small>Trust before autonomy</small></div>
+        <div class="arch-nodes">
+          <div class="arch-node"><b>No-advice enforcement</b>Blocks investment / credit-decision language</div>
+          <div class="arch-node"><b>Confidence gate</b>Low-confidence forecasts route to a human-readable caveat, not a false number</div>
+          <div class="arch-node"><b>Consent &amp; data scope</b>Only linked accounts the earner explicitly connects</div>
+        </div>
+      </div>
+      <div class="flow-arrow"><svg width="16" height="18"><path d="M8 0v14M2 10l6 6 6-6" stroke="#2A8E88" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+      <div class="arch-row">
+        <div class="arch-tag">Recommendation Engine<small>One fit, not a list</small></div>
+        <div class="arch-nodes">
+          <div class="arch-node"><b>Eligibility rules</b>Earning stage × goal × existing accounts</div>
+          <div class="arch-node"><b>Chase product catalog</b>Business Complete Banking · QuickAccept · Autosave · High-Yield Savings</div>
+        </div>
+      </div>
+      <div class="flow-arrow"><svg width="16" height="18"><path d="M8 0v14M2 10l6 6 6-6" stroke="#2A8E88" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+      <div class="arch-row">
+        <div class="arch-tag">Application Layer<small>Where the earner meets it</small></div>
+        <div class="arch-nodes">
+          <div class="arch-node"><b>Mobile co-pilot</b>Safe-to-spend + reserve view</div>
+          <div class="arch-node"><b>Weekly digest</b>SMS / push: this week's rhythm</div>
+          <div class="arch-node"><b>Conversational coach</b>Explains the "why" behind each number</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ROADMAP ================= -->
+<section id="roadmap">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">03 · Roadmap</span>
+      <h2>From forecasting model to a warm handoff into Chase.</h2>
+      <p>Six phases. Cadence never opens an account or moves money on its own — every phase builds toward a clean, compliant handoff into official Chase flows.</p>
+    </div>
+
+    <div class="timeline">
+      <div class="phase done">
+        <div class="phase-dot">0</div>
+        <div class="phase-head"><h3>Concept &amp; Forecast Model</h3><span class="phase-when">Done</span></div>
+        <p>Validate the income-forecasting approach against historical gig-platform deposit patterns; ship this static concept site.</p>
+        <div class="exit">Exit: forecast model backtested against 3 income archetypes (rideshare, delivery, freelance)</div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-dot">1</div>
+        <div class="phase-head"><h3>Real Forecast &amp; Reserve Engine</h3><span class="phase-when">Weeks 1–5</span></div>
+        <p>Build the deterministic forecasting and tax-reserve engine against linked bank-feed data; wrap it in a conversational explanation layer.</p>
+        <div class="exit">Exit: safe-to-spend number reproducible and explainable for any linked account</div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-dot">2</div>
+        <div class="phase-head"><h3>Guardrails &amp; Consent</h3><span class="phase-when">Weeks 6–9</span></div>
+        <p>Ship the no-advice enforcement layer, confidence gating for low-signal forecasts, and explicit account-linking consent flow.</p>
+        <div class="exit">Exit: zero unlicensed-advice language in a 200-transcript review; consent flow passes UX audit</div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-dot">3</div>
+        <div class="phase-head"><h3>Closed Pilot</h3><span class="phase-when">Weeks 10–14</span></div>
+        <p>Run a closed pilot with a gig-worker community or freelancer association; instrument adoption and overdraft-prevention metrics.</p>
+        <div class="exit">Exit: overdraft incidents down 25%+ among pilot cohort vs. baseline</div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-dot">4</div>
+        <div class="phase-head"><h3>Chase Integration Readiness</h3><span class="phase-when">Weeks 15–19</span></div>
+        <p>Sync live product/eligibility data with Chase's catalog; complete a compliance review; build the warm handoff into official account-opening flows.</p>
+        <div class="exit">Exit: compliance sign-off; zero Cadence-originated account actions, handoff only</div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-dot">5</div>
+        <div class="phase-head"><h3>Scale &amp; Iterate</h3><span class="phase-when">Ongoing</span></div>
+        <p>Expand to more gig-platform integrations, refine the forecast model per income archetype, A/B test the weekly digest.</p>
+        <div class="exit">Exit: forecast accuracy and product-routing precision improving quarter over quarter</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-metrics">
+      <div><div class="n">70%+</div><div class="l">account-linking completion</div></div>
+      <div><div class="n">25%+</div><div class="l">overdraft incident reduction</div></div>
+      <div><div class="n">50%+</div><div class="l">tax-reserve opt-in rate</div></div>
+      <div><div class="n">30%+</div><div class="l">product-routing click-through</div></div>
+    </div>
+    <p class="disclaimer"><strong>Cadence</strong> is a concept prototype built for an AI capstone project. It is not an official JPMorgan Chase or JPMC product. Product availability, eligibility, fees, and terms shown here are illustrative — verify details on official Chase pages before opening any account. No real bank data is collected by this site.</p>
+    <div class="foot-bottom">
+      <span>© 2026 Cadence — AI Transformation Plan capstone</span>
+      <a href="#top">Back to top ↑</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Signature hero visual: raw irregular deposits smoothing into a steady reserve line.
+  const canvas = document.getElementById('wave');
+  const ctx = canvas.getContext('2d');
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  function resize(){
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const N = 42;
+  let raw = Array.from({length:N}, () => 0.15 + Math.random()*0.75);
+  let t = 0;
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function smoothSeries(arr, window_){
+    const out = [];
+    for(let i=0;i<arr.length;i++){
+      let s=0,c=0;
+      for(let j=Math.max(0,i-window_); j<=i; j++){ s+=arr[j]; c++; }
+      out.push(s/c);
+    }
+    return out;
+  }
+
+  function draw(){
+    const w = canvas.getBoundingClientRect().width;
+    const h = canvas.getBoundingClientRect().height;
+    ctx.clearRect(0,0,w,h);
+
+    const pad = 8;
+    const barW = (w - pad*2) / N * 0.6;
+    const gap = (w - pad*2) / N;
+
+    // raw deposit bars
+    ctx.fillStyle = 'rgba(91,122,118,0.55)';
+    raw.forEach((v,i)=>{
+      const x = pad + i*gap;
+      const barH = v*(h-30);
+      ctx.fillRect(x, h-16-barH, barW, barH);
+    });
+
+    // smoothed reserve line
+    const smoothed = smoothSeries(raw, 6);
+    ctx.beginPath();
+    smoothed.forEach((v,i)=>{
+      const x = pad + i*gap + barW/2;
+      const y = h-16-(v*(h-30))*0.62 - 6;
+      if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    });
+    ctx.strokeStyle = '#3FD1C7';
+    ctx.lineWidth = 2;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    // baseline
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, h-16); ctx.lineTo(w, h-16);
+    ctx.stroke();
+  }
+
+  function tick(){
+    t++;
+    if(t % 34 === 0){
+      raw.shift();
+      raw.push(0.15 + Math.random()*0.75);
+    }
+    draw();
+    if(!prefersReduced) requestAnimationFrame(tick);
+  }
+  draw();
+  if(!prefersReduced) requestAnimationFrame(tick);
+</script>
+
+</body>
+</html>
